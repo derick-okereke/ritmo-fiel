@@ -1,0 +1,340 @@
+{
+  "series": "Ritmo Fiel",
+  "presenter": "Cohorts",
+  "hook": "Hold the note.",
+  "month": "2026-12",
+  "events": [
+    {
+      "date": "2026-12-04",
+      "type": "lc",
+      "title": "Lovely Conversations",
+      "time": "12PM",
+      "venue": "The garden",
+      "games": [],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-07",
+      "type": "sit",
+      "title": "Sit-out",
+      "time": "4PM",
+      "venue": "11 11 or Finger Park",
+      "games": [
+        "Scrabble",
+        "Impersonation",
+        "Bible charades",
+        "Guess what I am",
+        "Scavenger hunt",
+        "Imposter",
+        "Tongue twisters",
+        "TikTok dances",
+        "Timer game"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-08",
+      "type": "train",
+      "title": "Football training 1",
+      "time": "3PM",
+      "venue": "TBC",
+      "games": [],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-10",
+      "type": "train",
+      "title": "Football training 2",
+      "time": "3PM",
+      "venue": "TBC",
+      "games": [],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-11",
+      "type": "lc",
+      "title": "Lovely Conversations",
+      "time": "12PM",
+      "venue": "The garden",
+      "games": [],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-12",
+      "type": "match",
+      "title": "Match day 1",
+      "time": "12PM",
+      "venue": "TBC",
+      "games": [],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-13",
+      "type": "sit",
+      "title": "Sit-out",
+      "time": "4PM",
+      "venue": "11 11 or Finger Park",
+      "games": [
+        "Scrabble",
+        "Impersonation",
+        "Bible charades",
+        "Guess what I am",
+        "Scavenger hunt",
+        "Imposter",
+        "Tongue twisters",
+        "TikTok dances",
+        "Timer game"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-15",
+      "type": "game",
+      "title": "Gaming day",
+      "time": "TBC",
+      "venue": "TBC",
+      "games": [
+        "PS4",
+        "PS5",
+        "PC",
+        "Football"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-16",
+      "type": "sleep",
+      "title": "Sleepover",
+      "time": "8PM",
+      "venue": "Derick's place",
+      "games": [
+        "Rage bait talks",
+        "I Will Always Love You challenge",
+        "Impersonation",
+        "Timer game",
+        "Powder game",
+        "Rap battle",
+        "My year in hindsight",
+        "Mini karaoke",
+        "Charades"
+      ],
+      "bring": [
+        "Pyjamas",
+        "Snacks"
+      ],
+      "note": "First sleepover",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-17",
+      "type": "kara",
+      "title": "Karaoke outing",
+      "time": "TBC",
+      "venue": "TBC",
+      "games": [
+        "Full karaoke"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-18",
+      "type": "lc",
+      "title": "Lovely Conversations",
+      "time": "12PM",
+      "venue": "The garden",
+      "games": [],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-20",
+      "type": "sit",
+      "title": "Sit-out",
+      "time": "4PM",
+      "venue": "11 11 or Finger Park",
+      "games": [
+        "Scrabble",
+        "Impersonation",
+        "Bible charades",
+        "Guess what I am",
+        "Scavenger hunt",
+        "Imposter",
+        "Tongue twisters",
+        "TikTok dances",
+        "Timer game"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-22",
+      "type": "vol",
+      "title": "Volleyball / basketball",
+      "time": "TBC",
+      "venue": "TBC",
+      "games": [
+        "Volleyball",
+        "Basketball"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-23",
+      "type": "sit",
+      "title": "Sit-out",
+      "time": "4PM",
+      "venue": "11 11 or Finger Park",
+      "games": [
+        "Scrabble",
+        "Impersonation",
+        "Bible charades",
+        "Guess what I am",
+        "Scavenger hunt",
+        "Imposter",
+        "Tongue twisters",
+        "TikTok dances",
+        "Timer game"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-24",
+      "type": "lc",
+      "title": "Lovely Conversations",
+      "time": "12PM",
+      "venue": "The garden",
+      "games": [],
+      "bring": [],
+      "note": "Moved from Friday for Christmas. The 25th is a free day.",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-25",
+      "type": "free",
+      "title": "Free day",
+      "time": "",
+      "venue": "",
+      "games": [],
+      "bring": [],
+      "note": "Nothing scheduled",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-26",
+      "type": "exh",
+      "title": "Sound & Art exhibition",
+      "time": "TBC",
+      "venue": "TBC",
+      "games": [],
+      "bring": [],
+      "note": "The only activity that day",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-27",
+      "type": "pic",
+      "title": "Picnic",
+      "time": "1PM",
+      "venue": "Finger Park",
+      "games": [
+        "Scrabble",
+        "Impersonation",
+        "Charades",
+        "Guess what I am",
+        "Scavenger hunt",
+        "Imposter",
+        "Tongue twisters",
+        "TikTok dances",
+        "Timer games"
+      ],
+      "bring": [
+        "Food",
+        "Wrappers",
+        "Games",
+        "Casual fits"
+      ],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-29",
+      "type": "sit",
+      "title": "Sit-out",
+      "time": "4PM",
+      "venue": "11 11 or Finger Park",
+      "games": [
+        "Scrabble",
+        "Impersonation",
+        "Bible charades",
+        "Guess what I am",
+        "Scavenger hunt",
+        "Imposter",
+        "Tongue twisters",
+        "TikTok dances",
+        "Timer game"
+      ],
+      "bring": [],
+      "note": "",
+      "confirmed": true
+    },
+    {
+      "date": "2026-12-30",
+      "type": "match",
+      "title": "Match day 2 *",
+      "time": "12PM",
+      "venue": "TBC",
+      "games": [],
+      "bring": [],
+      "note": "* Awaiting confirmation. One of the two Dec 30 events will move.",
+      "confirmed": false
+    },
+    {
+      "date": "2026-12-30",
+      "type": "sleep",
+      "title": "Sleepover 2 *",
+      "time": "TBC",
+      "venue": "Derick's place",
+      "games": [
+        "Rage bait talks",
+        "I Will Always Love You challenge",
+        "Impersonation",
+        "Timer game",
+        "Powder game",
+        "Rap battle",
+        "My year in hindsight",
+        "Mini karaoke",
+        "Charades"
+      ],
+      "bring": [
+        "Pyjamas",
+        "Snacks"
+      ],
+      "note": "* Awaiting confirmation. One of the two Dec 30 events will move.",
+      "confirmed": false
+    }
+  ]
+}
