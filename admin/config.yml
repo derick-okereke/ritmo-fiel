@@ -1,0 +1,56 @@
+backend:
+  name: github
+  repo: derick-okereke/ritmo-fiel
+  branch: main
+
+publish_mode: simple
+
+collections:
+  - name: calendar
+    label: Ritmo Fiel Calendar
+    files:
+      - name: december_2026
+        label: December 2026 Events
+        file: website-handoff/website-handoff/events.json
+        format: json
+        fields:
+          - { label: Series name, name: series, widget: string }
+          - { label: Presented by, name: presenter, widget: string }
+          - { label: Hook line, name: hook, widget: string }
+          - { label: Month, name: month, widget: string, hint: "Use YYYY-MM, for example 2026-12." }
+          - label: Events
+            name: events
+            widget: list
+            summary: "{{fields.date}} - {{fields.title}}"
+            fields:
+              - { label: Date, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, format: YYYY-MM-DD }
+              - label: Type
+                name: type
+                widget: select
+                options:
+                  - { label: Lovely Conversations, value: lc }
+                  - { label: Sit-out, value: sit }
+                  - { label: Football training, value: train }
+                  - { label: Match day, value: match }
+                  - { label: Gaming, value: game }
+                  - { label: Sleepover, value: sleep }
+                  - { label: Karaoke, value: kara }
+                  - { label: Volleyball / basketball, value: vol }
+                  - { label: Picnic, value: pic }
+                  - { label: Sound & Art exhibition, value: exh }
+                  - { label: Free day, value: free }
+              - { label: Title, name: title, widget: string }
+              - { label: Time, name: time, widget: string, required: false, hint: "Use TBC when the time is not settled." }
+              - { label: Venue, name: venue, widget: string, required: false, hint: "Use TBC when the venue is not settled." }
+              - label: Games
+                name: games
+                widget: list
+                required: false
+                field: { label: Game, name: game, widget: string }
+              - label: Bring yours
+                name: bring
+                widget: list
+                required: false
+                field: { label: Item, name: item, widget: string }
+              - { label: Note, name: note, widget: text, required: false }
+              - { label: Confirmed, name: confirmed, widget: boolean, default: false, hint: "Turn this off for provisional events; the site will show awaiting confirmation." }
