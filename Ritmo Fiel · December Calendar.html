@@ -23,9 +23,9 @@ body{margin:0;color:var(--cream);font-family:Poppins,system-ui,sans-serif;min-he
 @keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.15)}}
 h1{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;font-size:clamp(30px,12vw,70px);line-height:.95;margin:14px 0 0 18px;text-shadow:4px 4px 0 var(--pink)}
 .hook{font-weight:300;font-style:italic;color:var(--yel);font-size:22px;margin:6px 0 18px 18px}
-.grid{display:grid;width:calc(100% - 44px);grid-template-columns:repeat(7,1fr);gap:4px;margin:26px 26px 0 18px;padding-right:0}
+.grid{display:grid;width:calc(100% - 36px);grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:26px 18px 0}
 .dow{font-size:9px;text-align:center;letter-spacing:.1em;font-weight:600;color:var(--mut)}
-.c{aspect-ratio:1/1.12;border-radius:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;color:var(--mut);font:inherit;text-align:left;cursor:default;position:relative}
+.c{min-width:0;aspect-ratio:1/1.12;border-radius:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;color:var(--mut);font:inherit;text-align:left;cursor:default;position:relative}
 .c b{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;font-size:clamp(11px,3.2vw,19px);line-height:1}
 .c span{font-family:"Dela Gothic One",Impact,sans-serif;font-size:clamp(5.2px,1.5vw,8px);letter-spacing:-.07em;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:scaleX(.94);transform-origin:left}
 .c{animation:cell-in .34s ease-out both;animation-delay:calc(var(--i, 0) * 25ms)}@keyframes cell-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}

@@ -7,8 +7,6 @@ publish_mode: simple
 
 media_folder: website-handoff/website-handoff/uploads
 public_folder: /website-handoff/website-handoff/uploads
-media_library:
-  name: default
 
 collections:
   - name: calendar
