@@ -15,12 +15,13 @@ body{margin:0;color:var(--cream);font-family:Poppins,system-ui,sans-serif;min-he
 @keyframes ring{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
 .wrap{max-width:660px;margin:auto;padding:20px 14px 48px;position:relative;z-index:1}
 .side{position:fixed;left:2px;top:45%;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.7em;font-size:11px;font-weight:600;opacity:.85}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:"Dela Gothic One",Impact,sans-serif;font-size:15px;padding-left:18px}
-.top-r{display:flex;align-items:center;gap:8px}
-.top small{font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.15em;font-weight:500}
-.snd{border:1px solid rgba(255,244,220,.28);background:rgba(255,244,220,.08);color:var(--cream);font-family:Poppins,sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;border-radius:99px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s ease,border-color .15s ease}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:"Dela Gothic One",Impact,sans-serif;font-size:15px;padding-left:18px;white-space:nowrap}
+.top-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.top small{font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.15em;font-weight:500;white-space:nowrap}
+.snd{border:1px solid rgba(255,244,220,.28);background:rgba(255,244,220,.08);color:var(--cream);font-family:Poppins,sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;border-radius:99px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
 .snd:hover,.snd:focus-visible{background:rgba(255,244,220,.18);border-color:var(--cream);outline:none}
-.snd i{width:6px;height:6px;border-radius:50%;background:var(--mut);display:inline-block}
+.snd i{width:6px;height:6px;border-radius:50%;background:var(--mut);display:inline-block;transition:background .2s ease,box-shadow .2s ease}
+.snd.on{background:rgba(244,91,155,.24);border-color:var(--pink);box-shadow:0 0 12px rgba(244,91,155,.25)}
 .snd.on i{background:var(--pink);box-shadow:0 0 8px var(--pink)}
 .logo{display:inline-flex;gap:3px;align-items:center;margin-right:8px;vertical-align:middle;height:34px}
 .logo i{display:block;width:5px;border-radius:3px;animation:eq 1.2s ease-in-out infinite}
@@ -142,6 +143,13 @@ const soundFX=(()=>{
     './sound/Voice 261007_192114.m4a'
   ];
   let queue=[],qIdx=0,bgmSource=null,bgmBuffer=null,bgmGain=null,bgmOffset=0,bgmStartedAt=0,bgmLoading=false,bgmToken=0;
+  const BGM_VOL=0.18,rawCache=new Map();
+  function fetchRaw(track){
+    if(rawCache.has(track))return rawCache.get(track);
+    const p=fetch(encodeURI(track)).then(res=>{if(!res.ok)throw new Error('load failed');return res.arrayBuffer()}).catch(err=>{rawCache.delete(track);throw err});
+    rawCache.set(track,p);
+    return p;
+  }
   function buildQueue(avoid){
     queue=tracks.slice();
     for(let i=queue.length-1;i>0;i--){
@@ -156,7 +164,11 @@ const soundFX=(()=>{
   }
   function playBuffer(ac){
     if(!bgmBuffer||bgmSource||!enabled||!unlocked||document.hidden)return;
-    if(!bgmGain){bgmGain=ac.createGain();bgmGain.gain.value=0.45;bgmGain.connect(ac.destination)}
+    if(!bgmGain){bgmGain=ac.createGain();bgmGain.gain.value=0.0001;bgmGain.connect(ac.destination)}
+    const t=ac.currentTime;
+    bgmGain.gain.cancelScheduledValues(t);
+    bgmGain.gain.setValueAtTime(0.0001,t);
+    bgmGain.gain.linearRampToValueAtTime(BGM_VOL,t+0.85);
     const src=ac.createBufferSource();
     src.buffer=bgmBuffer;
     src.connect(bgmGain);
@@ -167,8 +179,18 @@ const soundFX=(()=>{
       nextTrack();
     };
     bgmSource=src;
-    bgmStartedAt=ac.currentTime;
+    bgmStartedAt=t;
     src.start(0,offset);
+    const nextIdx=(qIdx+1)%queue.length;
+    if(queue[nextIdx])fetchRaw(queue[nextIdx]).catch(()=>{});
+  }
+  function duckMusic(ac){
+    if(!bgmGain||!bgmSource)return;
+    const t=ac.currentTime;
+    bgmGain.gain.cancelScheduledValues(t);
+    bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);
+    bgmGain.gain.linearRampToValueAtTime(0.07,t+0.08);
+    bgmGain.gain.linearRampToValueAtTime(BGM_VOL,t+0.55);
   }
   function startMusic(){
     if(!enabled||!unlocked||document.hidden||!tracks.length||bgmSource)return;
@@ -182,9 +204,8 @@ const soundFX=(()=>{
     bgmLoading=true;
     const token=++bgmToken;
     const track=queue[qIdx];
-    fetch(encodeURI(track))
-      .then(res=>{if(!res.ok)throw new Error('load failed');return res.arrayBuffer()})
-      .then(buf=>ac.decodeAudioData(buf))
+    fetchRaw(track)
+      .then(buf=>ac.decodeAudioData(buf.slice(0)))
       .then(decoded=>{
         if(token!==bgmToken)return;
         bgmLoading=false;
@@ -217,12 +238,12 @@ const soundFX=(()=>{
     startMusic();
   }
   try{buildQueue(localStorage.getItem('ritmoFielLastTrack'))}catch{buildQueue(null)}
+  if(queue[0])fetchRaw(queue[0]).catch(()=>{});
   function updateUI(){
     if(!soundButton)return;
     const active=enabled&&unlocked;
     soundButton.classList.toggle('on',active);
     soundButton.setAttribute('aria-pressed',String(active));
-    soundButton.querySelector('span').textContent=active?'SOUND ON':'SOUND';
   }
   function ensureCtx(){
     if(!AudioCtx)return null;
@@ -257,8 +278,8 @@ const soundFX=(()=>{
   }
   function scheduleBeat(ac){
     const t=ac.currentTime+0.02;
-    thump(ac,t,115,48,0.36);
-    thump(ac,t+0.24,95,42,0.24);
+    thump(ac,t,115,48,0.55);
+    thump(ac,t+0.24,95,42,0.38);
   }
   function playHeartbeat(){
     if(!enabled||!unlocked||document.hidden)return;
@@ -300,7 +321,7 @@ const soundFX=(()=>{
     osc.frequency.setValueAtTime(520,t);
     osc.frequency.exponentialRampToValueAtTime(160,t+0.045);
     gain.gain.setValueAtTime(0.0001,t);
-    gain.gain.linearRampToValueAtTime(0.16,t+0.005);
+    gain.gain.linearRampToValueAtTime(0.38,t+0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
     osc.connect(gain);gain.connect(ac.destination);
     osc.start(t);osc.stop(t+0.055);
@@ -308,6 +329,7 @@ const soundFX=(()=>{
   function playSwoosh(){
     if(!enabled)return;
     const ac=ensureCtx();if(!ac)return;
+    duckMusic(ac);
     const t=ac.currentTime;
     const src=ac.createBufferSource();
     src.buffer=getNoise(ac);
@@ -317,7 +339,7 @@ const soundFX=(()=>{
     bp.frequency.exponentialRampToValueAtTime(1500,t+0.2);
     bp.frequency.exponentialRampToValueAtTime(420,t+0.42);
     gain.gain.setValueAtTime(0.0001,t);
-    gain.gain.linearRampToValueAtTime(0.16,t+0.08);
+    gain.gain.linearRampToValueAtTime(0.42,t+0.08);
     gain.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
     src.connect(bp);bp.connect(gain);gain.connect(ac.destination);
     src.start(t);src.stop(t+0.44);
