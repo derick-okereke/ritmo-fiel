@@ -15,8 +15,13 @@ body{margin:0;color:var(--cream);font-family:Poppins,system-ui,sans-serif;min-he
 @keyframes ring{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
 .wrap{max-width:660px;margin:auto;padding:20px 14px 48px;position:relative;z-index:1}
 .side{position:fixed;left:2px;top:45%;z-index:2;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.7em;font-size:11px;font-weight:600;opacity:.85}
-.top{display:flex;justify-content:space-between;align-items:center;font-family:"Dela Gothic One",Impact,sans-serif;font-size:15px;padding-left:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:"Dela Gothic One",Impact,sans-serif;font-size:15px;padding-left:18px}
+.top-r{display:flex;align-items:center;gap:8px}
 .top small{font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.15em;font-weight:500}
+.snd{border:1px solid rgba(255,244,220,.28);background:rgba(255,244,220,.08);color:var(--cream);font-family:Poppins,sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;border-radius:99px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s ease,border-color .15s ease}
+.snd:hover,.snd:focus-visible{background:rgba(255,244,220,.18);border-color:var(--cream);outline:none}
+.snd i{width:6px;height:6px;border-radius:50%;background:var(--mut);display:inline-block}
+.snd.on i{background:var(--pink);box-shadow:0 0 8px var(--pink)}
 .logo{display:inline-flex;gap:3px;align-items:center;margin-right:8px;vertical-align:middle;height:34px}
 .logo i{display:block;width:5px;border-radius:3px;animation:eq 1.2s ease-in-out infinite}
 .logo i:nth-child(2){animation-delay:.15s}.logo i:nth-child(3){animation-delay:.3s}.logo i:nth-child(4){animation-delay:.45s}.logo i:nth-child(5){animation-delay:.6s}
@@ -55,7 +60,7 @@ footer{text-align:center;font-size:11px;letter-spacing:.25em;color:var(--mut);ma
 </style></head><body>
 <div class="rings"><i style="width:300px;height:300px"></i><i style="width:300px;height:300px"></i><i style="width:300px;height:300px"></i></div>
 <div class="wrap"><div class="side"></div>
-<div class="top"><div><span class="logo"><i style="height:12px;background:#f45b9b"></i><i style="height:22px;background:#f5d90a"></i><i style="height:32px;background:#2f7df6"></i><i style="height:20px;background:#14b8c4"></i><i style="height:11px;background:#f45b9b"></i></span>RITMO FIEL</div><small>CALABAR · 2026</small></div>
+<div class="top"><div><span class="logo"><i style="height:12px;background:#f45b9b"></i><i style="height:22px;background:#f5d90a"></i><i style="height:32px;background:#2f7df6"></i><i style="height:20px;background:#14b8c4"></i><i style="height:11px;background:#f45b9b"></i></span>RITMO FIEL</div><div class="top-r"><small>CALABAR · 2026</small><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Toggle sound effects"><i></i><span>SOUND</span></button></div></div>
 <h1>DECEMBER</h1><div class="hook">Hold the note.</div>
 <div class="grid" id="grid"></div>
 <div class="hint">Tap a coloured day to open it.</div><div class="leg" id="leg"></div>
@@ -124,17 +129,235 @@ function buildEvent(event,day){
   const type=rhythmTypes[event.type], weekday=rhythmDays[(new Date(2026,11,day).getDay()+6)%7];
   return `<section class="event-block"><span class="tag" style="background:var(${type[1]})">${type[0]}</span><h3>${escapeValue(event.title)}</h3><div class="when">${weekday} ${day} DEC &middot; ${readableTime(event.time)}</div><div class="where">${escapeValue(readableVenue(event.venue))}</div>${event.games.length?`<h4>GAMES</h4><div class="chips">${chipsFor(event.games)}</div>`:''}${event.bring.length?`<h4>BRING YOURS</h4><div class="chips">${chipsFor(event.bring)}</div>`:''}${event.note?`<p>${escapeValue(event.note)}</p>`:''}${event.confirmed===false?'<p class="warning">* Awaiting confirmation</p>':''}</section>`;
 }
+const soundButton=document.getElementById('snd');
+const soundFX=(()=>{
+  let ctx=null,noiseBuf=null,beatTimer=null,enabled=true,unlocked=false;
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  const tracks=[
+    './sound/1749016876696.mp3',
+    './sound/Call recording LOVE Divine_251129_145052.m4a',
+    './sound/Voice 251007_200022.m4a',
+    './sound/Voice 251007_204445.m4a',
+    './sound/Voice 251031_174454.m4a',
+    './sound/Voice 261007_192114.m4a'
+  ];
+  let queue=[],qIdx=0,bgmSource=null,bgmBuffer=null,bgmGain=null,bgmOffset=0,bgmStartedAt=0,bgmLoading=false,bgmToken=0;
+  function buildQueue(avoid){
+    queue=tracks.slice();
+    for(let i=queue.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [queue[i],queue[j]]=[queue[j],queue[i]];
+    }
+    if(avoid&&queue.length>1&&queue[0]===avoid){
+      const swap=1+Math.floor(Math.random()*(queue.length-1));
+      [queue[0],queue[swap]]=[queue[swap],queue[0]];
+    }
+    qIdx=0;
+  }
+  function playBuffer(ac){
+    if(!bgmBuffer||bgmSource||!enabled||!unlocked||document.hidden)return;
+    if(!bgmGain){bgmGain=ac.createGain();bgmGain.gain.value=0.45;bgmGain.connect(ac.destination)}
+    const src=ac.createBufferSource();
+    src.buffer=bgmBuffer;
+    src.connect(bgmGain);
+    const offset=Math.min(bgmOffset,Math.max(0,bgmBuffer.duration-0.05));
+    src.onended=()=>{
+      if(bgmSource!==src)return;
+      bgmSource=null;bgmBuffer=null;bgmOffset=0;
+      nextTrack();
+    };
+    bgmSource=src;
+    bgmStartedAt=ac.currentTime;
+    src.start(0,offset);
+  }
+  function startMusic(){
+    if(!enabled||!unlocked||document.hidden||!tracks.length||bgmSource)return;
+    const ac=ensureCtx();if(!ac)return;
+    if(bgmBuffer){
+      if(ac.state==='running')playBuffer(ac);
+      else ac.resume().then(()=>playBuffer(ac)).catch(()=>{});
+      return;
+    }
+    if(bgmLoading)return;
+    bgmLoading=true;
+    const token=++bgmToken;
+    const track=queue[qIdx];
+    fetch(encodeURI(track))
+      .then(res=>{if(!res.ok)throw new Error('load failed');return res.arrayBuffer()})
+      .then(buf=>ac.decodeAudioData(buf))
+      .then(decoded=>{
+        if(token!==bgmToken)return;
+        bgmLoading=false;
+        bgmBuffer=decoded;
+        bgmOffset=0;
+        try{localStorage.setItem('ritmoFielLastTrack',track)}catch{}
+        if(ac.state==='running')playBuffer(ac);
+        else ac.resume().then(()=>playBuffer(ac)).catch(()=>{});
+      })
+      .catch(()=>{
+        if(token!==bgmToken)return;
+        bgmLoading=false;
+        if(queue.length>1)setTimeout(nextTrack,300);
+      });
+  }
+  function pauseMusic(){
+    if(!bgmSource)return;
+    const src=bgmSource;
+    bgmSource=null;
+    src.onended=null;
+    if(ctx)bgmOffset+=Math.max(0,ctx.currentTime-bgmStartedAt);
+    try{src.stop()}catch{}
+  }
+  function nextTrack(){
+    pauseMusic();
+    bgmBuffer=null;bgmOffset=0;bgmLoading=false;++bgmToken;
+    const current=queue[qIdx];
+    if(qIdx+1<queue.length){qIdx++}
+    else{buildQueue(current)}
+    startMusic();
+  }
+  try{buildQueue(localStorage.getItem('ritmoFielLastTrack'))}catch{buildQueue(null)}
+  function updateUI(){
+    if(!soundButton)return;
+    const active=enabled&&unlocked;
+    soundButton.classList.toggle('on',active);
+    soundButton.setAttribute('aria-pressed',String(active));
+    soundButton.querySelector('span').textContent=active?'SOUND ON':'SOUND';
+  }
+  function ensureCtx(){
+    if(!AudioCtx)return null;
+    if(!ctx)ctx=new AudioCtx();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function getNoise(ac){
+    if(noiseBuf&&noiseBuf.sampleRate===ac.sampleRate)return noiseBuf;
+    const len=Math.floor(ac.sampleRate*0.45);
+    const buf=ac.createBuffer(1,len,ac.sampleRate);
+    const ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+    noiseBuf=buf;
+    return buf;
+  }
+  function thump(ac,when,startFreq,endFreq,peak){
+    const osc=ac.createOscillator(),sub=ac.createOscillator(),filt=ac.createBiquadFilter(),gain=ac.createGain();
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(startFreq,when);
+    osc.frequency.exponentialRampToValueAtTime(endFreq,when+0.14);
+    sub.type='sine';
+    sub.frequency.setValueAtTime(startFreq*0.65,when);
+    sub.frequency.exponentialRampToValueAtTime(endFreq*0.75,when+0.15);
+    filt.type='lowpass';
+    filt.frequency.setValueAtTime(240,when);
+    gain.gain.setValueAtTime(0.0001,when);
+    gain.gain.linearRampToValueAtTime(peak,when+0.016);
+    gain.gain.exponentialRampToValueAtTime(0.0001,when+0.18);
+    osc.connect(filt);sub.connect(filt);filt.connect(gain);gain.connect(ac.destination);
+    osc.start(when);sub.start(when);osc.stop(when+0.2);sub.stop(when+0.2);
+  }
+  function scheduleBeat(ac){
+    const t=ac.currentTime+0.02;
+    thump(ac,t,115,48,0.36);
+    thump(ac,t+0.24,95,42,0.24);
+  }
+  function playHeartbeat(){
+    if(!enabled||!unlocked||document.hidden)return;
+    const ac=ensureCtx();if(!ac)return;
+    if(ac.state==='running'){scheduleBeat(ac)}
+    else{ac.resume().then(()=>{if(enabled&&unlocked&&!document.hidden&&ac.state==='running')scheduleBeat(ac)}).catch(()=>{})}
+  }
+  function nextBeatDelay(){
+    const todayEl=document.querySelector('.c.today');
+    const anim=todayEl&&todayEl.getAnimations?todayEl.getAnimations().find(a=>a.animationName==='active-day'):null;
+    if(!anim||typeof anim.currentTime!=='number')return 1400;
+    const target=anim.currentTime-1100-2464;
+    const mod=((target%1400)+1400)%1400;
+    let wait=(1400-mod)%1400;
+    if(wait<80)wait+=1400;
+    return wait;
+  }
+  function queueNextBeat(){
+    if(!enabled||!unlocked||document.hidden)return;
+    beatTimer=setTimeout(()=>{
+      playHeartbeat();
+      queueNextBeat();
+    },nextBeatDelay());
+  }
+  function startHeartbeat(){
+    if(!enabled||!unlocked||document.hidden)return;
+    stopHeartbeat();
+    queueNextBeat();
+  }
+  function stopHeartbeat(){
+    if(beatTimer){clearTimeout(beatTimer);beatTimer=null}
+  }
+  function playClick(){
+    if(!enabled)return;
+    const ac=ensureCtx();if(!ac)return;
+    const t=ac.currentTime;
+    const osc=ac.createOscillator(),gain=ac.createGain();
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(520,t);
+    osc.frequency.exponentialRampToValueAtTime(160,t+0.045);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.linearRampToValueAtTime(0.16,t+0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    osc.connect(gain);gain.connect(ac.destination);
+    osc.start(t);osc.stop(t+0.055);
+  }
+  function playSwoosh(){
+    if(!enabled)return;
+    const ac=ensureCtx();if(!ac)return;
+    const t=ac.currentTime;
+    const src=ac.createBufferSource();
+    src.buffer=getNoise(ac);
+    const bp=ac.createBiquadFilter(),gain=ac.createGain();
+    bp.type='bandpass';bp.Q.value=1.4;
+    bp.frequency.setValueAtTime(260,t);
+    bp.frequency.exponentialRampToValueAtTime(1500,t+0.2);
+    bp.frequency.exponentialRampToValueAtTime(420,t+0.42);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.linearRampToValueAtTime(0.16,t+0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+    src.connect(bp);bp.connect(gain);gain.connect(ac.destination);
+    src.start(t);src.stop(t+0.44);
+  }
+  function unlock(ev){
+    if(unlocked)return;
+    if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#snd'))return;
+    unlocked=true;
+    ensureCtx();
+    if(enabled){startHeartbeat();startMusic()}
+    updateUI();
+  }
+  if(soundButton){
+    soundButton.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      if(!unlocked){unlocked=true;enabled=true;ensureCtx();startHeartbeat();startMusic();updateUI();return}
+      enabled=!enabled;
+      if(enabled){ensureCtx();startHeartbeat();startMusic();playClick()}else{stopHeartbeat();pauseMusic()}
+      updateUI();
+    });
+  }
+  document.addEventListener('click',unlock,{once:true});
+  document.addEventListener('touchend',unlock,{once:true,passive:true});
+  document.addEventListener('keydown',unlock,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopHeartbeat();pauseMusic()}else{startHeartbeat();startMusic()}});
+  updateUI();
+  return {playClick,playSwoosh};
+})();
 function openRhythmCard(day,trigger){
   const dates=(rhythmEvents.get(day)||[]).filter(item=>item.type!=='free'); if(!dates.length)return;
+  soundFX.playSwoosh();
   lastDayButton=trigger||document.querySelector(`[data-rhythm-day="${day}"]`);
   rhythmCard.innerHTML=`<button class="x" aria-label="Close day details">&times;</button>${dates.map(event=>buildEvent(event,day)).join('')}`;
-  rhythmOverlay.classList.add('on'); rhythmOverlay.setAttribute('aria-hidden','false'); history.replaceState(null,'',`#dec-${day}`);
+  rhythmOverlay.classList.add('on'); rhythmOverlay.setAttribute('aria-hidden','false');
   const closeButton=rhythmCard.querySelector('.x'); closeButton.addEventListener('click',closeRhythmCard); setTimeout(()=>closeButton.focus(),0);
 }
-function closeRhythmCard(){if(!rhythmOverlay.classList.contains('on'))return;rhythmOverlay.classList.remove('on');rhythmOverlay.setAttribute('aria-hidden','true');history.replaceState(null,'',location.pathname+location.search);if(lastDayButton)lastDayButton.focus()}
-rhythmGrid.addEventListener('click',event=>{const button=event.target.closest('button[data-rhythm-day]');if(button)openRhythmCard(Number(button.dataset.rhythmDay),button)});
+function closeRhythmCard(){if(!rhythmOverlay.classList.contains('on'))return;rhythmOverlay.classList.remove('on');rhythmOverlay.setAttribute('aria-hidden','true');if(lastDayButton)lastDayButton.focus()}
+rhythmGrid.addEventListener('click',event=>{const button=event.target.closest('button[data-rhythm-day]');if(button){soundFX.playClick();openRhythmCard(Number(button.dataset.rhythmDay),button)}});
 rhythmOverlay.addEventListener('click',event=>{if(event.target===rhythmOverlay)closeRhythmCard()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeRhythmCard()});
-window.addEventListener('hashchange',()=>{const match=location.hash.match(/^#dec-(\d{1,2})$/);if(match)openRhythmCard(Number(match[1]))});
-fetch('./website-handoff/website-handoff/events.json').then(response=>{if(!response.ok)throw new Error('Calendar data unavailable');return response.json()}).then(data=>{data.events.forEach(event=>{const day=Number(event.date.slice(-2));if(!rhythmEvents.has(day))rhythmEvents.set(day,[]);rhythmEvents.get(day).push(event)});drawCalendar();const match=location.hash.match(/^#dec-(\d{1,2})$/);if(match)openRhythmCard(Number(match[1]))}).catch(()=>{rhythmGrid.innerHTML='<p class="hint">The calendar could not load. Please refresh.</p>'});
+window.addEventListener('hashchange',()=>{const match=location.hash.match(/^#dec-(\d{1,2})$/);if(match){openRhythmCard(Number(match[1]));history.replaceState(null,'',location.pathname+location.search)}});
+fetch('./website-handoff/website-handoff/events.json').then(response=>{if(!response.ok)throw new Error('Calendar data unavailable');return response.json()}).then(data=>{data.events.forEach(event=>{const day=Number(event.date.slice(-2));if(!rhythmEvents.has(day))rhythmEvents.set(day,[]);rhythmEvents.get(day).push(event)});drawCalendar();const match=location.hash.match(/^#dec-(\d{1,2})$/);if(match){openRhythmCard(Number(match[1]));history.replaceState(null,'',location.pathname+location.search)}}).catch(()=>{rhythmGrid.innerHTML='<p class="hint">The calendar could not load. Please refresh.</p>'});
 </script></body></html>
